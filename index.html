@@ -1,722 +1,201 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GlobalChat 10</title>
-  <!-- PeerJS for real person-to-person WebRTC Voice & Video Calls -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <style>
-    :root {
-      --primary: #0084ff;
-      --bg-dark: #111b21;
-      --bg-panel: #202c33;
-      --bg-chat: #0b141a;
-      --text-main: #e9edef;
-      --text-muted: #8696a0;
-      --bubble-me: #005c4b;
-      --bubble-them: #202c33;
-      --danger: #f15c6d;
-      --online: #00a884;
-    }
-        }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      overflow: hidden;
-    }
-
-    .app-shell {
-      display: flex;
-      height: 100dvh;
-      width: 100%;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Welcome Splash Screen */
-    #welcomeScreen {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #1b3a4b 0%, #0b141a 70%);
-      z-index: 10000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 18px;
-    }
-    .welcome-logo {
-      width: 90px;
-      height: 90px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, var(--online), var(--primary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 42px;
-      box-shadow: 0 12px 35px rgba(0, 168, 132, 0.35);
-    }
-    #welcomeScreen h1 {
-      font-size: 28px;
-      letter-spacing: -0.5px;
-    }
-    #welcomeScreen p {
-      color: var(--text-muted);
-      max-width: 340px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .welcome-id-box {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 10px 20px;
-      border-radius: 12px;
-      font-size: 14px;
-    }
-    .welcome-id-box strong {
-      color: var(--online);
-      letter-spacing: 1px;
-      font-size: 17px;
-      display: block;
-      margin-top: 2px;
-    }
-    .welcome-btn {
-      background: var(--online);
-      color: #0b141a;
-      border: none;
-      padding: 14px 36px;
-      border-radius: 30px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 6px 20px rgba(0, 168, 132, 0.4);
-    }
-
-    /* Password Lock Screen */
-    #lockScreen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg-dark);
-      z-index: 9999;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      padding: 20px;
-    }
-    #lockScreen input {
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #374248;
-      background: var(--bg-panel);
-      color: white;
-      font-size: 16px;
-      text-align: center;
-      width: 260px;
-    }
-    #lockScreen button {
-      padding: 12px 30px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 15px;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 360px;
-      background: var(--bg-dark);
-      border-right: 1px solid #222e35;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      flex-shrink: 0;
-    }
-
-    .sidebar-header {
-      background: var(--bg-panel);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #374248;
-      border: 2px solid var(--online);
-      flex-shrink: 0;
-    }
-
-    .avatar-sm {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #374248;
-      flex-shrink: 0;
-    }
-
-    .my-info h4 { font-size: 15px; }
-    .my-info small { color: var(--online); font-size: 12px; display: block; }
-
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      font-size: 20px;
-      cursor: pointer;
-      padding: 8px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-btn:hover { background: rgba(255,255,255,0.1); }
-
-    /* Live Counter Banner */
-    .live-banner {
-      background: #182229;
-      padding: 8px 16px;
-      font-size: 12px;
-      color: var(--online);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #222e35;
-    }
-    .pulse-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background: var(--online);
-      border-radius: 50%;
-      margin-right: 6px;
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.3; }
-      100% { opacity: 1; }
-    }
-
-    /* Add Number Bar */
-    .add-contact {
-      padding: 10px 12px;
-      background: var(--bg-dark);
-      border-bottom: 1px solid #222e35;
-      display: flex;
-      gap: 8px;
-    }
-    .add-contact input {
-      flex: 1;
-      padding: 10px 14px;
-      border-radius: 20px;
-      border: none;
-      background: var(--bg-panel);
-      color: white;
-      font-size: 14px;
-    }
-    .add-contact button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 20px;
-      background: var(--online);
-      color: #111b21;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    /* Chat List */
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-    }
-    .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 16px;
-      cursor: pointer;
-      border-bottom: 1px solid #182229;
-      position: relative;
-    }
-    .chat-item:hover, .chat-item.active { background: #2a3942; }
-    .chat-item-info { flex: 1; overflow: hidden; }
-    .chat-item-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .chat-name { font-size: 15px; font-weight: 500; }
-    .chat-preview { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      position: absolute;
-      bottom: 13px;
-      left: 48px;
-      border: 2px solid var(--bg-dark);
-    }
-    .status-online { background: var(--online); }
-    .status-offline { background: #8696a0; }
-
-    /* Main Chat Area */
-    .chat-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--bg-chat);
-      background-size: cover;
-      background-position: center;
-      position: relative;
-      height: 100%;
-      min-width: 0;
-    }
-
-    .chat-header {
-      background: var(--bg-panel);
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #222e35;
-      gap: 8px;
-    }
-    .chat-header-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .back-btn {
-      display: none;
-      font-size: 22px;
-      padding: 4px 8px;
-    }
-    .chat-header-text { overflow: hidden; }
-    .chat-header-text h3 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-header-text span { font-size: 12px; color: var(--online); }
-    .chat-actions { display: flex; gap: 2px; flex-shrink: 0; }
-
-    .messages-container {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: rgba(11, 20, 26, 0.72);
-    }
-
-    .message {
-      max-width: 78%;
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 14.5px;
-      line-height: 1.4;
-      position: relative;
-      word-wrap: break-word;
-    }
-    .msg-me {
-      align-self: flex-end;
-      background: var(--bubble-me);
-      border-top-right-radius: 2px;
-    }
-    .msg-them {
-      align-self: flex-start;
-      background: var(--bubble-them);
-      border-top-left-radius: 2px;
-    }
-    .msg-time {
-      font-size: 10px;
-      color: rgba(255,255,255,0.65);
-      text-align: right;
-      margin-top: 4px;
-    }
-    .msg-media {
-      max-width: 240px;
-      width: 100%;
-      border-radius: 8px;
-      margin-top: 4px;
-      display: block;
-    }
-
-    /* Input Bar */
-    .chat-input-bar {
-      background: var(--bg-panel);
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
-    }
-    .chat-input-bar input[type="text"] {
-      flex: 1;
-      padding: 11px 16px;
-      border-radius: 24px;
-      border: none;
-      background: #2a3942;
-      color: white;
-      font-size: 15px;
-    }
-    .send-btn {
-      background: var(--online);
-      color: #111b21;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 24px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 12px;
-    }
-    .modal {
-      background: var(--bg-panel);
-      width: 440px;
-      max-width: 100%;
-      max-height: 90dvh;
-      overflow-y: auto;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      border-bottom: 1px solid #374248;
-      padding-bottom: 10px;
-    }
-    .setting-group { margin-bottom: 16px; }
-    .setting-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .setting-group input, .setting-group select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #374248;
-      background: var(--bg-dark);
-      color: white;
-      font-size: 14px;
-    }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-    .btn {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-danger { background: var(--danger); color: white; }
-    .btn-success { background: var(--online); color: #111b21; }
-
-    /* Real-Time Call Overlay */
-    #callOverlay {
-      position: fixed;
-      inset: 0;
-      background: #0b141a;
-      z-index: 2000;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 28px 16px 36px;
-    }
-    .call-top { text-align: center; z-index: 2; }
-    .call-top h2 { font-size: 22px; margin-bottom: 4px; }
-    .call-top p { color: var(--online); font-size: 14px; }
-    .video-stage {
-      position: relative;
-      width: 100%;
-      max-width: 720px;
-      flex: 1;
-      margin: 18px 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #182229;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    #remoteVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    #localVideo {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      width: 110px;
-      height: 150px;
-      border-radius: 12px;
-      background: #202c33;
-      object-fit: cover;
-      border: 2px solid var(--online);
-      z-index: 3;
-    }
-    .call-controls {
-      display: flex;
-      gap: 14px;
-      z-index: 2;
-    }
-    .call-btn {
-      padding: 14px 28px;
-      border-radius: 30px;
-      border: none;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* Incoming Call Popup */
-    #incomingCallModal {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 20, 26, 0.92);
-      z-index: 3000;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      text-align: center;
-      padding: 20px;
-    }
-    .ring-circle {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: var(--online);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      animation: pulse 1.2s infinite;
-    }
-
-    .locked-chat-banner {
-      margin: auto;
-      text-align: center;
-      background: var(--bg-panel);
-      padding: 25px;
-      border-radius: 12px;
-    }
-
-    /* Mobile Phone App Layout */
-    @media (max-width: 768px) {
-      .sidebar {
-        width: 100%;
-        height: 100%;
-        border-right: none;
-      }
-      .chat-area {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100dvh;
-        z-index: 50;
-        transform: translateX(100%);
-        transition: transform 0.25s ease;
-      }
-      .app-shell.mobile-chat-open .chat-area {
-        transform: translateX(0);
-      }
-      .back-btn {
-        display: inline-flex;
-      }
-      #localVideo {
-        width: 92px;
-        height: 128px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GlobalChat 10</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--primary:#0084ff;--dark:#111b21;--panel:#202c33;--chat:#0b141a;--text:#e9edef;--muted:#8696a0;--me:#005c4b;--them:#202c33;--danger:#f15c6d;--online:#00a884}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;background:var(--dark);color:var(--text);overflow:hidden;overscroll-behavior:none}
+button,input,select,textarea{font-size:16px}
+.app{display:flex;height:100dvh;width:100%;overflow:hidden;position:relative}
+#welcome{position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at top,#1b3a4b,#0b141a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
+.logo{width:90px;height:90px;border-radius:26px;background:linear-gradient(135deg,var(--online),var(--primary));display:grid;place-items:center;font-size:42px}
+.idbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:10px 20px;border-radius:12px}
+.idbox strong{color:var(--online);display:block;font-size:18px;letter-spacing:1px}
+.bigbtn{background:var(--online);border:0;padding:14px 34px;border-radius:30px;font-weight:bold;cursor:pointer}
+.sidebar{width:360px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid #222e35;background:var(--dark)}
+.head{background:var(--panel);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profileTap{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#374248;border:2px solid var(--online);flex-shrink:0}
+.avatarSm{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#374248;flex-shrink:0}
+small{color:var(--online);display:block}
+.icon{background:none;border:0;color:var(--text);font-size:20px;padding:8px;cursor:pointer;border-radius:50%}
+.live{padding:8px 14px;font-size:12px;color:var(--online);background:#182229;display:flex;justify-content:space-between}
+.add{padding:10px;display:flex;gap:8px}
+.add input{flex:1;min-width:0;padding:11px 14px;border:0;border-radius:22px;background:var(--panel);color:#fff}
+.add button{border:0;border-radius:22px;padding:0 16px;background:var(--online);font-weight:bold}
+.list{flex:1;overflow-y:auto}
+.item{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;border-bottom:1px solid #182229}
+.item.active{background:#2a3942}
+.itemInfo{flex:1;min-width:0}
+.preview{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatArea{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--chat);background-size:cover;background-position:center}
+.chatHead{background:var(--panel);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:rgba(11,20,26,.72)}
+.msg{max-width:80%;padding:9px 12px;border-radius:12px;line-height:1.4;word-break:break-word}
+.me{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.them{align-self:flex-start;background:var(--them);border-top-left-radius:2px}
+.time{font-size:10px;text-align:right;opacity:.7;margin-top:3px}
+.media{max-width:240px;width:100%;border-radius:8px;display:block}
+.inputBar{background:var(--panel);padding:8px;display:flex;gap:6px;align-items:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.inputBar input[type=text]{flex:1;min-width:0;border:0;border-radius:24px;padding:12px 15px;background:#2a3942;color:#fff}
+.send{background:var(--online);border:0;border-radius:24px;padding:12px 16px;font-weight:bold}
+.back{display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:2000;display:none;align-items:center;justify-content:center;padding:12px}
+.modal{background:var(--panel);width:440px;max-width:100%;max-height:92dvh;overflow-y:auto;border-radius:18px;padding:20px}
+.modalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.group{margin-bottom:15px}
+.group label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.group input,.group select,.group textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #374248;background:var(--dark);color:#fff}
+.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
+.success{background:var(--online)}.danger{background:var(--danger);color:#fff}.primary{background:var(--primary);color:#fff}
+.profileView{text-align:center}
+.profileBig{width:130px;height:130px;border-radius:50%;object-fit:cover;background:#374248;border:3px solid var(--online)}
+.profileView h2{margin:12px 0 4px}.profileView p{color:var(--muted);margin:6px 0;word-break:break-word}
+#call{position:fixed;inset:0;z-index:3000;background:#0b141a;display:none;flex-direction:column;align-items:center;padding:24px 14px;gap:14px}
+.stage{position:relative;flex:1;width:100%;max-width:720px;background:#182229;border-radius:16px;overflow:hidden}
+#remote{width:100%;height:100%;object-fit:cover}
+#local{position:absolute;right:12px;bottom:12px;width:100px;height:140px;object-fit:cover;border-radius:12px;border:2px solid var(--online);background:#202c33}
+@media(max-width:768px){
+.sidebar{width:100%;border:0}
+.chatArea{position:fixed;inset:0;z-index:50;height:100dvh;transform:translateX(100%);transition:.25s}
+.app.open .chatArea{transform:none}
+.back{display:block}
+.msg{max-width:86%}
+.icon{padding:7px 5px}
+}
+</style>
 </head>
 <body>
 
+<div id="welcome">
+<div class="logo">🌍</div><h1>GlobalChat 10</h1>
+<p data-i="welcomeText" style="color:var(--muted);max-width:340px"></p>
+<div class="idbox"><span data-i="yourNumber"></span><strong id="welcomeNumber"></strong></div>
+<button class="bigbtn" onclick="enterApp()" data-i="enter"></button>
+<small id="peerStatus" style="color:var(--muted)"></small>
+</div>
 
-  <!-- Welcome App Launch Screen -->
-  <div id="welcomeScreen">
-    <div class="welcome-logo">🌍</div>
-    <h1>Welcome to GlobalChat 10</h1>
-    <p>Connect, chat, send photos &amp; videos, and make live voice &amp; video calls with anyone around the world using a 10-digit number.</p>
-    <div class="welcome-id-box">
-      Your Personal 10-Digit Number
-      <strong id="welcomeMyNumber">0000000000</strong>
-    </div>
-    <button class="welcome-btn" onclick="enterApp()">Enter GlobalChat →</button>
-    <small id="peerStatusBadge" style="color:var(--text-muted); font-size:12px;">Connecting to call network...</small>
-  </div>
+<div class="app" id="app">
+<aside class="sidebar">
+<div class="head">
+<div class="profileTap" onclick="showMyProfile()">
+<img id="myAvatar" class="avatar" alt="">
+<div style="min-width:0"><h4 id="myNameDisplay">User</h4><small id="myNumberDisplay"></small></div>
+</div>
+<button class="icon" onclick="openSettings()">⚙️</button>
+</div>
+<div class="live"><span>● <span data-i="live"></span>: <b>1</b></span><span>🌍 Global</span></div>
+<div class="add"><input id="newNumber" type="tel" inputmode="numeric" maxlength="10">
+<button onclick="addContact()" data-i="chat"></button></div>
+<div class="list" id="chatList"></div>
+</aside>
 
-  <!-- Password Lock Screen -->
-  <div id="lockScreen">
-    <h2>🔒 GlobalChat 10</h2>
-    <p id="txt_enter_pass" style="color:var(--text-muted)">Enter website password to unlock</p>
-    <input type="password" id="unlockInput" placeholder="Password..." />
-    <button onclick="unlockWebsite()">Unlock</button>
-    <p id="lockError" style="color:var(--danger); font-size:13px;"></p>
-  </div>
+<main class="chatArea" id="chatArea">
+<div class="chatHead">
+<div class="profileTap">
+<button class="icon back" onclick="closeChat()">←</button>
+<img id="activeAvatar" class="avatarSm" alt="" onclick="showTheirProfile()">
+<div onclick="showTheirProfile()"><h3 id="activeName">Nova AI</h3><small id="activeStatus"></small></div>
+</div>
+<div>
+<button class="icon" onclick="startCall('voice')">📞</button>
+<button class="icon" onclick="startCall('video')">📹</button>
+<button class="icon" onclick="toggleLock()">🔒</button>
+<button class="icon" onclick="toggleBlock()">🚫</button>
+</div>
+</div>
+<div class="msgs" id="msgs"></div>
+<div class="inputBar">
+<input id="mediaInput" type="file" accept="image/*,video/*" hidden onchange="sendMedia(event)">
+<button class="icon" onclick="mediaInput.click()">📎</button>
+<input id="msgInput" type="text" onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="send" onclick="sendMessage()" data-i="send"></button>
+</div>
+</main>
+</div>
 
-  <!-- Incoming Call Modal -->
-  <div id="incomingCallModal">
-    <div class="ring-circle">📞</div>
-    <h2 id="incomingCallerText">Incoming Call...</h2>
-    <p id="incomingCallType" style="color:var(--online)">Voice / Video Call</p>
-    <div class="call-controls">
-      <button class="call-btn btn-success" onclick="acceptIncomingCall()">Accept</button>
-      <button class="call-btn btn-danger" onclick="declineIncomingCall()">Decline</button>
-    </div>
-  </div>
+<!-- Settings -->
+<div class="overlay" id="settingsModal"><div class="modal">
+<div class="modalHead"><h3>⚙️ <span data-i="settings"></span></h3><button class="icon" onclick="closeModal('settingsModal')">✖</button></div>
+<div class="group"><label data-i="language"></label>
+<select id="langSelect" onchange="setLang(this.value)">
+<option value="en">English</option><option value="pcm">Nigerian Pidgin</option>
+<option value="ha">Hausa</option><option value="yo">Yoruba</option><option value="ig">Igbo</option>
+<option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option>
+<option value="ar">العربية</option><option value="sw">Kiswahili</option>
+<option value="hi">हिन्दी</option><option value="zh">中文</option>
+</select></div>
+<div class="group"><label data-i="displayName"></label><input id="setName"></div>
+<div class="group"><label data-i="about"></label><textarea id="setAbout" rows="2"></textarea></div>
+<div class="group"><label data-i="profilePic"></label><input type="file" accept="image/*" onchange="changePic(event)"></div>
+<div class="group"><label data-i="bubble"></label><input type="color" id="setBubble"></div>
+<div class="group"><label data-i="wallpaper"></label><input type="file" accept="image/*" onchange="changeWall(event)"></div>
+<button class="btn success" style="width:100%" onclick="saveSettings()" data-i="save"></button>
+</div></div>
 
-  <!-- Main App Shell -->
-  <div class="app-shell" id="appShell">
-    <!-- Sidebar -->
-    <div class="sidebar">
-      <div class="sidebar-header">
-        <div class="user-profile" onclick="openSettings()">
-          <img id="myAvatar" class="avatar" src="" alt="Me" />
-          <div class="my-info">
-            <h4 id="myNameDisplay">User</h4>
-            <small id="myNumberDisplay">ID: 0000000000</small>
-          </div>
-        </div>
-        <button class="icon-btn" title="Settings" onclick="openSettings()">⚙️</button>
-      </div>
+<!-- Profile view -->
+<div class="overlay" id="profileModal"><div class="modal profileView">
+<div class="modalHead"><h3 data-i="profile"></h3><button class="icon" onclick="closeModal('profileModal')">✖</button></div>
+<img id="profilePicView" class="profileBig" alt="">
+<h2 id="profileNameView"></h2>
+<p id="profileNumberView" style="color:var(--online)"></p>
+<p id="profileAboutView"></p>
+<button class="btn primary" id="profileActionBtn" style="margin-top:12px"></button>
+</div></div>
 
-      <div class="live-banner">
-        <div><span class="pulse-dot"></span><span id="txt_live_users">Live on website:</span> <strong id="liveCount">1,428</strong></div>
-        <span id="txt_global">🌍 Global</span>
-      </div>
+<!-- Incoming / call -->
+<div class="overlay" id="incomingModal" style="z-index:4000"><div class="modal profileView">
+<div style="font-size:54px">📞</div><h2 id="incomingText"></h2><p id="incomingType"></p>
+<button class="btn success" onclick="acceptCall()" data-i="accept"></button>
+<button class="btn danger" onclick="declineCall()" data-i="decline"></button>
+</div></div>
 
-      <div class="add-contact">
-        <input type="tel" id="newNumberInput" maxlength="10" placeholder="Enter 10-digit number..." />
-        <button onclick="addContact()" id="txt_chat_btn">Chat</button>
-      </div>
+<div id="call"><h2 id="callName"></h2><small id="callStatus"></small>
+<div class="stage"><video id="remote" autoplay playsinline></video><video id="local" autoplay muted playsinline></video></div>
+<button class="btn danger" onclick="endCall()" data-i="endCall"></button></div>
 
-      <div class="chat-list" id="chatList"></div>
-    </div>
+<script>
+const $=id=>document.getElementById(id);
+const L={
+en:{welcomeText:"Chat, send photos and make voice & video calls with a 10-digit number.",yourNumber:"Your 10-digit number",enter:"Enter GlobalChat →",live:"Live on website",chat:"Chat",send:"Send",settings:"Settings",language:"Language",displayName:"Display name",about:"About",profilePic:"Profile picture",bubble:"Your bubble color",wallpaper:"Wallpaper",save:"Save",profile:"Profile",accept:"Accept",decline:"Decline",endCall:"End call",type:"Type a message...",enterNumber:"Enter 10-digit number...",online:"● Online",editProfile:"Edit profile",message:"Message",connecting:"Connecting...",connected:"Connected ✓"},
+pcm:{welcomeText:"Chat, send picture and make voice & video call with 10-digit number.",yourNumber:"Your 10-digit number",enter:"Enter GlobalChat →",live:"People wey dey online",chat:"Chat",send:"Send",settings:"Settings",language:"Language",displayName:"Your name",about:"About you",profilePic:"Profile picture",bubble:"Your message color",wallpaper:"Wallpaper",save:"Save am",profile:"Profile",accept:"Accept",decline:"Decline",endCall:"End call",type:"Type message...",enterNumber:"Enter 10-digit number...",online:"● Online",editProfile:"Edit profile",message:"Message am",connecting:"E dey connect...",connected:"E don connect ✓"},
+ha:{welcomeText:"Yi hira, aika hoto, yi kiran murya da bidiyo da lamba mai lambobi 10.",yourNumber:"Lambarka mai lambobi 10",enter:"Shiga GlobalChat →",live:"Masu amfani a yanar gizo",chat:"Hira",send:"Aika",settings:"Saituna",language:"Harshe",displayName:"Sunan nunawa",about:"Game da ni",profilePic:"Hoton bayani",bubble:"Launin saƙonka",wallpaper:"Bangon hira",save:"Ajiye",profile:"Bayani",accept:"Karɓa",decline:"Ƙi",endCall:"Kashe kira",type:"Rubuta saƙo...",enterNumber:"Shigar da lamba 10...",online:"● A kan layi",editProfile:"Gyara bayani",message:"Saƙo",connecting:"Ana haɗawa...",connected:"An haɗa ✓"},
+yo:{welcomeText:"Ṣe ìfọ̀rọ̀wérọ̀, fi àwòrán ránṣẹ́, pe ohùn àti fídíò pẹ̀lú nọ́mbà mẹ́wàá.",yourNumber:"Nọ́mbà rẹ mẹ́wàá",enter:"Wọ GlobalChat →",live:"Àwọn tó wà lórí ayélujára",chat:"Ìfọ̀rọ̀wérọ̀",send:"Ránṣẹ́",settings:"Ètò",language:"Èdè",displayName:"Orúkọ ìfihàn",about:"Nípa mi",profilePic:"Àwòrán profaili",bubble:"Àwọ̀ ìránṣẹ́ rẹ",wallpaper:"Àwòrán ẹ̀yìn",save:"Fi pamọ́",profile:"Profaili",accept:"Gbà",decline:"Kọ̀",endCall:"Dá ìpè dúró",type:"Kọ ìránṣẹ́...",enterNumber:"Fi nọ́mbà mẹ́wàá sí...",online:"● Lórí ayélujára",editProfile:"Ṣàtúnṣe profaili",message:"Fi ìránṣẹ́ ránṣẹ́",connecting:"Ó ń sopọ̀...",connected:"Ó ti sopọ̀ ✓"},
+ig:{welcomeText:"Kparịta ụka, ziga foto, kpọọ olu na vidiyo site na nọmba iri.",yourNumber:"Nọmba gị iri",enter:"Banye GlobalChat →",live:"Ndị nọ n'ịntanetị",chat:"Mkparịta ụka",send:"Ziga",settings:"Ntọala",language:"Asụsụ",displayName:"Aha ngosi",about:"Banyere m",profilePic:"Foto profaịlụ",bubble:"Agba ozi gị",wallpaper:"Foto ndabere",save:"Chekwaa",profile:"Profaịlụ",accept:"Nabata",decline:"Jụ",endCall:"Kwụsị oku",type:"Dee ozi...",enterNumber:"Tinye nọmba iri...",online:"● N'ịntanetị",editProfile:"Dezie profaịlụ",message:"Ziga ozi",connecting:"Ọ na-ejikọ...",connected:"Ejikọrọ ✓"},
+fr:{welcomeText:"Discutez, envoyez des photos et appelez en audio et vidéo avec un numéro à 10 chiffres.",yourNumber:"Votre numéro à 10 chiffres",enter:"Entrer dans GlobalChat →",live:"En ligne",chat:"Discuter",send:"Envoyer",settings:"Paramètres",language:"Langue",displayName:"Nom affiché",about:"À propos",profilePic:"Photo de profil",bubble:"Couleur de vos messages",wallpaper:"Fond d'écran",save:"Enregistrer",profile:"Profil",accept:"Accepter",decline:"Refuser",endCall:"Terminer l'appel",type:"Écrire un message...",enterNumber:"Numéro à 10 chiffres...",online:"● En ligne",editProfile:"Modifier le profil",message:"Message",connecting:"Connexion...",connected:"Connecté ✓"},
+es:{welcomeText:"Chatea, envía fotos y haz llamadas de voz y video con un número de 10 dígitos.",yourNumber:"Tu número de 10 dígitos",enter:"Entrar a GlobalChat →",live:"En línea",chat:"Chatear",send:"Enviar",settings:"Ajustes",language:"Idioma",displayName:"Nombre visible",about:"Acerca de mí",profilePic:"Foto de perfil",bubble:"Color de tus mensajes",wallpaper:"Fondo",save:"Guardar",profile:"Perfil",accept:"Aceptar",decline:"Rechazar",endCall:"Terminar llamada",type:"Escribe un mensaje...",enterNumber:"Número de 10 dígitos...",online:"● En línea",editProfile:"Editar perfil",message:"Mensaje",connecting:"Conectando...",connected:"Conectado ✓"},
+pt:{welcomeText:"Converse, envie fotos e faça chamadas de voz e vídeo com um número de 10 dígitos.",yourNumber:"Seu número de 10 dígitos",enter:"Entrar no GlobalChat →",live:"Online",chat:"Conversar",send:"Enviar",settings:"Configurações",language:"Idioma",displayName:"Nome de exibição",about:"Sobre mim",profilePic:"Foto de perfil",bubble:"Cor das suas mensagens",wallpaper:"Papel de parede",save:"Salvar",profile:"Perfil",accept:"Aceitar",decline:"Recusar",endCall:"Encerrar chamada",type:"Digite uma mensagem...",enterNumber:"Número de 10 dígitos...",online:"● Online",editProfile:"Editar perfil",message:"Mensagem",connecting:"Conectando...",connected:"Conectado ✓"},
+ar:{welcomeText:"تحدث وأرسل الصور واتصل صوتيًا وبالفيديو برقم من 10 أرقام.",yourNumber:"رقمك المكون من 10 أرقام",enter:"دخول GlobalChat ←",live:"متصل الآن",chat:"محادثة",send:"إرسال",settings:"الإعدادات",language:"اللغة",displayName:"اسم العرض",about:"نبذة عني",profilePic:"صورة الملف الشخصي",bubble:"لون رسائلك",wallpaper:"الخلفية",save:"حفظ",profile:"الملف الشخصي",accept:"قبول",decline:"رفض",endCall:"إنهاء المكالمة",type:"اكتب رسالة...",enterNumber:"أدخل رقمًا من 10 أرقام...",online:"● متصل",editProfile:"تعديل الملف",message:"رسالة",connecting:"جارٍ الاتصال...",connected:"متصل ✓"},
+sw:{welcomeText:"Ongea, tuma picha na piga simu za sauti na video kwa nambari ya tarakimu 10.",yourNumber:"Nambari yako ya tarakimu 10",enter:"Ingia GlobalChat →",live:"Mtandaoni",chat:"Ongea",send:"Tuma",settings:"Mipangilio",language:"Lugha",displayName:"Jina la kuonyesha",about:"Kuhusu mimi",profilePic:"Picha ya wasifu",bubble:"Rangi ya ujumbe wako",wallpaper:"Usuli",save:"Hifadhi",profile:"Wasifu",accept:"Kubali",decline:"Kataa",endCall:"Maliza simu",type:"Andika ujumbe...",enterNumber:"Weka nambari 10...",online:"● Mtandaoni",editProfile:"Hariri wasifu",message:"Ujumbe",connecting:"Inaunganisha...",connected:"Imeunganishwa ✓"},
+hi:{welcomeText:"10 अंकों के नंबर से चैट करें, फोटो भेजें और वॉइस व वीडियो कॉल करें।",yourNumber:"आपका 10 अंकों का नंबर",enter:"GlobalChat में जाएं →",live:"ऑनलाइन",chat:"चैट",send:"भेजें",settings:"सेटिंग्स",language:"भाषा",displayName:"प्रदर्शन नाम",about:"मेरे बारे में",profilePic:"प्रोफ़ाइल फोटो",bubble:"आपके संदेश का रंग",wallpaper:"वॉलपेपर",save:"सहेजें",profile:"प्रोफ़ाइल",accept:"स्वीकार करें",decline:"अस्वीकार करें",endCall:"कॉल समाप्त करें",type:"संदेश लिखें...",enterNumber:"10 अंकों का नंबर डालें...",online:"● ऑनलाइन",editProfile:"प्रोफ़ाइल बदलें",message:"संदेश",connecting:"कनेक्ट हो रहा है...",connected:"कनेक्ट हो गया ✓"},
+zh:{welcomeText:"使用10位号码聊天、发送照片并进行语音和视频通话。",yourNumber:"您的10位号码",enter:"进入 GlobalChat →",live:"在线",chat:"聊天",send:"发送",settings:"设置",language:"语言",displayName:"显示名称",about:"关于我",profilePic:"头像",bubble:"您的消息颜色",wallpaper:"壁纸",save:"保存",profile:"个人资料",accept:"接听",decline:"拒绝",endCall:"结束通话",type:"输入消息...",enterNumber:"输入10位号码...",online:"● 在线",editProfile:"编辑资料",message:"发消息",connecting:"正在连接...",connected:"已连接 ✓"}
+};
+let lang=localStorage.getItem('gc_lang')||'en';
+function t(k){return (L[lang]&&L[lang][k])||L.en[k]||k}
+function setLang(v){lang=v;localStorage.setItem('gc_lang',v);applyLang()}
+function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+$('msgInput').placeholder=t('type');$('newNumber').placeholder=t('enterNumber');
+document.documentElement.lang=lang;document.body.dir=(lang==='ar'?'rtl':'ltr');renderAll()}
 
-    <!-- Main Chat Area -->
-    <div class="chat-area" id="chatArea">
-      <div class="chat-header">
-        <div class="chat-header-info">
-          <button class="icon-btn back-btn" onclick="closeMobileChat()" title="Back">←</button>
-          <img id="activeAvatar" class="avatar-sm" src="" alt="" />
-          <div class="chat-header-text">
-            <h3 id="activeName">Nova AI</h3>
-            <span id="activeStatus">● Online</span>
-          </div>
-        </div>
-        <div class="chat-actions">
-          <button class="icon-btn" title="Voice Call" onclick="startCall('voice')">📞</button>
-          <button class="icon-btn" title="Video Call" onclick="startCall('video')">📹</button>
-          <button class="icon-btn" title="Lock / Unlock Chat" onclick="toggleLockCurrentChat()">🔒</button>
-          <button class="icon-btn" title="Block / Unblock" onclick="toggleBlockCurrentChat()">🚫</button>
-        </div>
-      </div>
+let myNumber=localStorage.getItem('gc_number')||String(Math.floor(1e9+Math.random()*9e9));
+localStorage.setItem('gc_number',myNumber);
+let myName=localStorage.getItem('gc_name')||'User';
+let myAbout=localStorage.getItem('gc_about')||'Hey there! I am using GlobalChat 10 🌍';
+let myAvatar=localStorage.getItem('gc_avatar')||'';
+let contacts=JSON.parse(localStorage.getItem('gc_contacts')||'[{"number":"0000000001","name":"Nova AI","about":"Your GlobalChat assistant 🤖","avatar":""}]');
+let messages=JSON.parse(localStorage.getItem('gc_messages')||'{}');
+let blocked=JSON.parse(localStorage.getItem('gc_blocked')||'[]');
+let locked=JSON.parse(localStorage.getItem('gc_locked')||'[]');
+let active=contacts[0].number,peer,conns={},stream,currentCall,incoming;
 
-      <div class="messages-container" id="messagesContainer"></div>
-
-      <div class="chat-input-bar">
-        <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none" onchange="sendMedia(event)" />
-        <button class="icon-btn" title="Send Image or Video" onclick="document.getElementById('mediaInput').click()">📎</button>
-        <input type="text" id="msgInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
-        <button class="send-btn" onclick="sendMessage()" id="txt_send_btn">Send</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div class="modal-overlay" id="settingsModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="txt_settings_title">⚙️ Settings</h3>
-        <button class="icon-btn" onclick="closeSettings()">✖</button>
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_set_name">1. Display Name (visible to friends)</label>
-        <input type="text" id="setNameInput" />
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_set_avatar">2. Circled Profile Picture</label>
-        <input type="file" id="setAvatarInput" accept="image/*" onchange="changeProfilePic(event)" />
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_block_lock">3. Current Chat Security</label>
-        <div class="btn-row">
-          <button class="btn btn-danger" onclick="toggleBlockCurrentChat()" id="btnBlockToggle">Block Contact</button>
-          <button class="btn btn-primary" onclick="toggleLockCurrentChat()" id="btnLockToggle">Lock Chat</button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_set_pass">4. Website Password (leave blank to disable)</label>
-        <input type="password" id="setPassInput" placeholder="New password..." />
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_bubble_color">5. Chat Bubble Color (Your Messages)</label>
-        <input type="color" id="setBubbleColor" style="height:40px; padding:2px;" />
-      </div>
-      <div class="setting-group">
-        <label id="txt_wallpaper">Chat Appearance / Wallpaper Image</label>
-        <input type="file" id="setWallpaperInput" accept="image/*" onchange="changeWallpaper(event)" />
-        <button class="btn" style="margin-top:6px; background:#374248; color:white;" onclick="clearWallpaper()">Reset Wallpaper</button>
-      </div>
-
-      <div class="setting-group">
-        <label id="txt_language">6. Language</label>
-        <select id="setLanguage
+function save(){localStorage.setItem('gc_contacts',JSON.stringify(contacts));localStorage.setItem('gc_messages',JSON.stringify(messages));localStorage.setItem('gc_blocked',JSON.stringify(blocked));localStorage.setItem('gc_locked',JSON.stringify(locked))}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function myProfile(){return{type:'profile',number:myNumber,name:myName,about:myAbout,avatar:myAvatar}}
+function refreshMe(){$('welcomeNumber').textContent=myNumber;$('myNumberDisplay').textContent='ID: '+myNumber;$('myNameDisplay').textContent=myName;if(myAvatar)$('myAvatar').src=myAvatar}
+function enterApp(){$('welcome').style.display='none';renderAll()}
+function closeChat(){$('app').classList.remov
