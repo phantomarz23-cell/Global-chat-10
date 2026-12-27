@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GlobalChat 10</title>
+<title>GlobalChat 10 🎄 Merry Christmas</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{--primary:#0084ff;--dark:#111b21;--panel:#202c33;--chat:#0b141a;--text:#e9edef;--muted:#8696a0;--me:#005c4b;--them:#202c33;--danger:#f15c6d;--online:#00a884}
@@ -11,7 +11,7 @@
 html,body{height:100%;width:100%;background:var(--dark);color:var(--text);overflow:hidden;overscroll-behavior:none}
 button,input,select,textarea{font-size:16px}
 .app{display:flex;height:100dvh;width:100%;overflow:hidden;position:relative}
-#welcome{position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at top,#1b3a4b,#0b141a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
+#welcome{position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at top,#1b3a4b,#0b141a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;overflow-y:auto}
 .logo{width:90px;height:90px;border-radius:26px;background:linear-gradient(135deg,var(--online),var(--primary));display:grid;place-items:center;font-size:42px}
 .idbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:10px 20px;border-radius:12px}
 .idbox strong{color:var(--online);display:block;font-size:18px;letter-spacing:1px}
@@ -23,7 +23,7 @@ button,input,select,textarea{font-size:16px}
 .avatarSm{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#374248;flex-shrink:0}
 small{color:var(--online);display:block}
 .icon{background:none;border:0;color:var(--text);font-size:20px;padding:8px;cursor:pointer;border-radius:50%}
-.live{padding:8px 14px;font-size:12px;color:var(--online);background:#182229;display:flex;justify-content:space-between}
+.live{padding:8px 14px;font-size:12px;color:var(--online);background:#182229;display:flex;justify-content:space-between;align-items:center}
 .add{padding:10px;display:flex;gap:8px}
 .add input{flex:1;min-width:0;padding:11px 14px;border:0;border-radius:22px;background:var(--panel);color:#fff}
 .add button{border:0;border-radius:22px;padding:0 16px;background:var(--online);font-weight:bold}
@@ -59,23 +59,41 @@ small{color:var(--online);display:block}
 .stage{position:relative;flex:1;width:100%;max-width:720px;background:#182229;border-radius:16px;overflow:hidden}
 #remote{width:100%;height:100%;object-fit:cover}
 #local{position:absolute;right:12px;bottom:12px;width:100px;height:140px;object-fit:cover;border-radius:12px;border:2px solid var(--online);background:#202c33}
-@media(max-width:768px){
-.sidebar{width:100%;border:0}
-.chatArea{position:fixed;inset:0;z-index:50;height:100dvh;transform:translateX(100%);transition:.25s}
-.app.open .chatArea{transform:none}
-.back{display:block}
-.msg{max-width:86%}
-.icon{padding:7px 5px}
-}
+@media(max-width:768px){.sidebar{width:100%;border:0}.chatArea{position:fixed;inset:0;z-index:50;height:100dvh;transform:translateX(100%);transition:.25s}.app.open .chatArea{transform:none}.back{display:block}.msg{max-width:86%}.icon{padding:7px 5px}}
+#xmasWelcome{background:linear-gradient(135deg,#b91c1c,#dc2626 45%,#065f46);border:2px solid #fbbf24;border-radius:18px;padding:16px 18px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#xmasWelcome h2{color:#fff;font-size:22px;margin:6px 0 4px}
+#xmasWelcome p{color:#fef3c7;font-size:13.5px;line-height:1.45}
+.xmasBtn{background:#fbbf24;color:#7f1d1d;border:0;padding:10px 22px;border-radius:24px;font-weight:800;cursor:pointer;margin-top:10px}
+.musicBtn{background:#fff;color:#065f46;border:0;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer;font-size:13px}
+.snowflake{position:fixed;top:-10px;color:#fff;z-index:9999;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+.xmasStrip{background:linear-gradient(90deg,#b91c1c,#065f46,#fbbf24);color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:7px 10px}
 </style>
 </head>
 <body>
 
+<audio id="xmasMusic" loop preload="none">
+  <source src="https://www.bensound.com/bensound-music/bensound-twasthesnowmaneatscarf.mp3" type="audio/mpeg">
+  <source src="https://cdn.pixabay.com/audio/2022/12/07/audio_9c8a7f8c8a.mp3" type="audio/mpeg">
+</audio>
+
 <div id="welcome">
 <div class="logo">🌍</div><h1>GlobalChat 10</h1>
 <p data-i="welcomeText" style="color:var(--muted);max-width:340px"></p>
+
+<div id="xmasWelcome" style="display:none">
+  <div style="font-size:38px">🎄🎅🎁</div>
+  <h2>🎄 Merry Christmas! 🎄</h2>
+  <p><b>Welcome Back to GlobalChat 10!</b><br>We miss you o! Christmas don reach, make we chat, call and celebrate together. ❤️<br><span style="color:#fff">Your number still dey safe:</span> <b id="xmasNumber" style="color:#fbbf24"></b></p>
+  <button class="musicBtn" onclick="toggleMusic(event)">🎵 Play Christmas Music</button>
+  <br>
+  <button class="xmasBtn" onclick="closeXmas()">Enter & Celebrate →</button>
+  <div style="font-size:11px;color:#d1fae5;margin-top:8px">✨ Happy New Year in advance! ✨</div>
+</div>
+
 <div class="idbox"><span data-i="yourNumber"></span><strong id="welcomeNumber"></strong></div>
 <button class="bigbtn" onclick="enterApp()" data-i="enter"></button>
+<button class="musicBtn" onclick="toggleMusic(event)" style="margin-top:4px">🎵 Christmas Music</button>
 <small id="peerStatus" style="color:var(--muted)"></small>
 </div>
 
@@ -86,7 +104,10 @@ small{color:var(--online);display:block}
 <img id="myAvatar" class="avatar" alt="">
 <div style="min-width:0"><h4 id="myNameDisplay">User</h4><small id="myNumberDisplay"></small></div>
 </div>
+<div>
+<button class="icon" onclick="toggleMusic(event)" id="musicIconBtn" title="Christmas Music">🎵</button>
 <button class="icon" onclick="openSettings()">⚙️</button>
+</div>
 </div>
 <div class="live"><span>● <span data-i="live"></span>: <b>1</b></span><span>🌍 Global</span></div>
 <div class="add"><input id="newNumber" type="tel" inputmode="numeric" maxlength="10">
@@ -118,7 +139,6 @@ small{color:var(--online);display:block}
 </main>
 </div>
 
-<!-- Settings -->
 <div class="overlay" id="settingsModal"><div class="modal">
 <div class="modalHead"><h3>⚙️ <span data-i="settings"></span></h3><button class="icon" onclick="closeModal('settingsModal')">✖</button></div>
 <div class="group"><label data-i="language"></label>
@@ -137,7 +157,6 @@ small{color:var(--online);display:block}
 <button class="btn success" style="width:100%" onclick="saveSettings()" data-i="save"></button>
 </div></div>
 
-<!-- Profile view -->
 <div class="overlay" id="profileModal"><div class="modal profileView">
 <div class="modalHead"><h3 data-i="profile"></h3><button class="icon" onclick="closeModal('profileModal')">✖</button></div>
 <img id="profilePicView" class="profileBig" alt="">
@@ -147,7 +166,6 @@ small{color:var(--online);display:block}
 <button class="btn primary" id="profileActionBtn" style="margin-top:12px"></button>
 </div></div>
 
-<!-- Incoming / call -->
 <div class="overlay" id="incomingModal" style="z-index:4000"><div class="modal profileView">
 <div style="font-size:54px">📞</div><h2 id="incomingText"></h2><p id="incomingType"></p>
 <button class="btn success" onclick="acceptCall()" data-i="accept"></button>
@@ -175,27 +193,4 @@ hi:{welcomeText:"10 अंकों के नंबर से चैट कर�
 zh:{welcomeText:"使用10位号码聊天、发送照片并进行语音和视频通话。",yourNumber:"您的10位号码",enter:"进入 GlobalChat →",live:"在线",chat:"聊天",send:"发送",settings:"设置",language:"语言",displayName:"显示名称",about:"关于我",profilePic:"头像",bubble:"您的消息颜色",wallpaper:"壁纸",save:"保存",profile:"个人资料",accept:"接听",decline:"拒绝",endCall:"结束通话",type:"输入消息...",enterNumber:"输入10位号码...",online:"● 在线",editProfile:"编辑资料",message:"发消息",connecting:"正在连接...",connected:"已连接 ✓"}
 };
 let lang=localStorage.getItem('gc_lang')||'en';
-function t(k){return (L[lang]&&L[lang][k])||L.en[k]||k}
-function setLang(v){lang=v;localStorage.setItem('gc_lang',v);applyLang()}
-function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-$('msgInput').placeholder=t('type');$('newNumber').placeholder=t('enterNumber');
-document.documentElement.lang=lang;document.body.dir=(lang==='ar'?'rtl':'ltr');renderAll()}
-
-let myNumber=localStorage.getItem('gc_number')||String(Math.floor(1e9+Math.random()*9e9));
-localStorage.setItem('gc_number',myNumber);
-let myName=localStorage.getItem('gc_name')||'User';
-let myAbout=localStorage.getItem('gc_about')||'Hey there! I am using GlobalChat 10 🌍';
-let myAvatar=localStorage.getItem('gc_avatar')||'';
-let contacts=JSON.parse(localStorage.getItem('gc_contacts')||'[{"number":"0000000001","name":"Nova AI","about":"Your GlobalChat assistant 🤖","avatar":""}]');
-let messages=JSON.parse(localStorage.getItem('gc_messages')||'{}');
-let blocked=JSON.parse(localStorage.getItem('gc_blocked')||'[]');
-let locked=JSON.parse(localStorage.getItem('gc_locked')||'[]');
-let active=contacts[0].number,peer,conns={},stream,currentCall,incoming;
-
-function save(){localStorage.setItem('gc_contacts',JSON.stringify(contacts));localStorage.setItem('gc_messages',JSON.stringify(messages));localStorage.setItem('gc_blocked',JSON.stringify(blocked));localStorage.setItem('gc_locked',JSON.stringify(locked))}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
-function myProfile(){return{type:'profile',number:myNumber,name:myName,about:myAbout,avatar:myAvatar}}
-function refreshMe(){$('welcomeNumber').textContent=myNumber;$('myNumberDisplay').textContent='ID: '+myNumber;$('myNameDisplay').textContent=myName;if(myAvatar)$('myAvatar').src=myAvatar}
-function enterApp(){$('welcome').style.display='none';renderAll()}
-function closeChat(){$('app').classList.remov
+f
